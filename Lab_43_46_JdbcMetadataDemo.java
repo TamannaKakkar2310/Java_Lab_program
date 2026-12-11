@@ -1,12 +1,10 @@
 import java.sql.*;
 
 public class Lab_43_46_JdbcMetadataDemo {
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
+        DBUtil.initSchema(); // creates tables / sample data if missing
+        try (Connection con = DBUtil.getConnection()) {
 
             // 1. DatabaseMetaData
             DatabaseMetaData dbMeta = con.getMetaData();

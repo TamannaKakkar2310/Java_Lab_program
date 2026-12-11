@@ -1,12 +1,16 @@
 import java.sql.*;
 
 public class Lab_34_36_PreparedStatementDemo {
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
+        DBUtil.initSchema(); // creates tables / sample data if missing
+        try (Connection con = DBUtil.getConnection()) {
+
+            // Clean up id 201 from any earlier run so this lab can be re-run
+            try (PreparedStatement clean = con.prepareStatement("DELETE FROM Student WHERE id = ?")) {
+                clean.setInt(1, 201);
+                clean.executeUpdate();
+            }
 
             // 1. INSERT using ? placeholders (Prevents SQL Injection & compiles faster)
             String insertSQL = "INSERT INTO Student (id, name, course, marks) VALUES (?, ?, ?, ?)";

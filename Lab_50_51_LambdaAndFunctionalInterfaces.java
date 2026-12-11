@@ -1,3 +1,4 @@
+import java.sql.*;
 import java.util.*;
 import java.util.function.*;
 
@@ -17,14 +18,27 @@ class Employee {
 }
 
 public class Lab_50_51_LambdaAndFunctionalInterfaces {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
+        DBUtil.initSchema();
         // 1. Supplier: Generates default employee data
         Supplier<Employee> defaultEmp = () -> new Employee("Trainee", 25000);
 
+        // Save the default employee to the database (ignored if already present)
+        Employee trainee = defaultEmp.get();
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement("INSERT IGNORE INTO Employee (name, salary) VALUES (?, ?)")) {
+            ps.setString(1, trainee.name);
+            ps.setDouble(2, trainee.salary);
+            ps.executeUpdate();
+        }
+
+        // Load all employees from the database
         List<Employee> list = new ArrayList<>();
-        list.add(new Employee("Rahul", 55000));
-        list.add(new Employee("Priya", 75000));
-        list.add(defaultEmp.get());
+        try (Connection con = DBUtil.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT name, salary FROM Employee")) {
+            while (rs.next()) list.add(new Employee(rs.getString("name"), rs.getDouble("salary")));
+        }
 
         // 2. Sort using Anonymous Comparator
         list.sort(new Comparator<Employee>() {

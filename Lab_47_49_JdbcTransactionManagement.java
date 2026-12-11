@@ -1,14 +1,12 @@
 import java.sql.*;
 
 public class Lab_47_49_JdbcTransactionManagement {
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
+        DBUtil.initSchema(); // creates tables / sample data if missing
         Connection con = null;
         try {
-            con = DriverManager.getConnection(URL, USER, PASS);
+            con = DBUtil.getConnection();
             // Disable auto-commit to start a transaction
             con.setAutoCommit(false);
 

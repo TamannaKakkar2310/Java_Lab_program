@@ -2,12 +2,10 @@ import java.sql.*;
 import java.util.Scanner;
 
 public class Lab_31_33_JdbcExecuteQueryUpdate {
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+        DBUtil.initSchema(); // creates tables / sample data if missing
+        try (Connection con = DBUtil.getConnection();
              Statement stmt = con.createStatement();
              Scanner sc = new Scanner(System.in)) {
 

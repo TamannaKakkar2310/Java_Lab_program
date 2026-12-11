@@ -1,3 +1,4 @@
+import java.sql.*;
 import java.util.*;
 import java.util.stream.*;
 
@@ -21,13 +22,25 @@ class StudentRecord {
 }
 
 public class Lab_56_57_CollectorsAnalytics {
-    public static void main(String[] args) {
-        List<StudentRecord> students = Arrays.asList(
-            new StudentRecord("Aarav", "CSE", 85),
-            new StudentRecord("Diya", "ECE", 92),
-            new StudentRecord("Rohan", "CSE", 35),
-            new StudentRecord("Meera", "ECE", 78)
-        );
+    public static void main(String[] args) throws SQLException {
+        DBUtil.initSchema();
+        // Sample data: ids 301-304 are inserted only if they are not already in the table
+        try (Connection con = DBUtil.getConnection();
+             Statement st = con.createStatement()) {
+            st.executeUpdate("INSERT IGNORE INTO Student VALUES "
+                    + "(301, 'Aarav', 'CSE', 85), (302, 'Diya', 'ECE', 92), "
+                    + "(303, 'Rohan', 'CSE', 35), (304, 'Meera', 'ECE', 78)");
+        }
+
+        // Load students from the database (course column is used as the department)
+        List<StudentRecord> students = new ArrayList<>();
+        try (Connection con = DBUtil.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT name, course, marks FROM Student")) {
+            while (rs.next()) {
+                students.add(new StudentRecord(rs.getString("name"), rs.getString("course"), rs.getDouble("marks")));
+            }
+        }
 
         // 1. toList() and toSet()
         List<String> namesList = students.stream().map(StudentRecord::getName).collect(Collectors.toList());

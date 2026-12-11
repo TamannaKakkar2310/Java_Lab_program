@@ -1,10 +1,6 @@
 import java.sql.*;
 
 public class Lab_28_30_JdbcBasicConnection {
-    // Update DB URL, username, and password according to your MySQL/H2 setup
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
         String createSQL = "CREATE TABLE IF NOT EXISTS Student (id INT PRIMARY KEY, name VARCHAR(50), course VARCHAR(50), marks DOUBLE)";
@@ -12,7 +8,7 @@ public class Lab_28_30_JdbcBasicConnection {
         String selectSQL = "SELECT * FROM Student";
 
         // Try-with-resources automatically closes Connection, Statement, and ResultSet
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+        try (Connection con = DriverManager.getConnection(DBUtil.URL, DBUtil.USER, DBUtil.PASS);
              Statement stmt = con.createStatement()) {
 
             stmt.executeUpdate(createSQL);

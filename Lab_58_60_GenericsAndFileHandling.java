@@ -1,4 +1,5 @@
 import java.io.*;
+import java.sql.*;
 import java.util.*;
 
 // Simple Generic Box<T> class
@@ -42,8 +43,8 @@ public class Lab_58_60_GenericsAndFileHandling {
 
         // Create sample input file first so program runs out-of-the-box
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(inputFile))) {
-            bw.write("101,Aman,80.0\n");
-            bw.write("102,Riya,90.0\n");
+            bw.write("501,Aman,80.0\n");
+            bw.write("502,Riya,90.0\n");
         } catch (IOException e) { e.printStackTrace(); }
 
         // Read, validate, parse, and store into ArrayList
@@ -60,12 +61,36 @@ public class Lab_58_60_GenericsAndFileHandling {
             }
         } catch (IOException e) { e.printStackTrace(); }
 
-        // Perform simple update (+5 bonus marks to ID 101)
-        for (FileStudent s : list) {
-            if (s.id == 101) s.marks += 5.0;
-        }
+        // Store the file records in the database (re-running resets marks to the file values)
+        DBUtil.initSchema();
+        try (Connection con = DBUtil.getConnection()) {
+            String upsert = "INSERT INTO Student (id, name, course, marks) VALUES (?, ?, 'FILE', ?) "
+                          + "ON DUPLICATE KEY UPDATE name = VALUES(name), marks = VALUES(marks)";
+            try (PreparedStatement ps = con.prepareStatement(upsert)) {
+                for (FileStudent s : list) {
+                    ps.setInt(1, s.id);
+                    ps.setString(2, s.name);
+                    ps.setDouble(3, s.marks);
+                    ps.executeUpdate();
+                }
+            }
 
-        // Write updated records to new file
+            // Perform the update in the database (+5 bonus marks to ID 501)
+            try (PreparedStatement ps = con.prepareStatement("UPDATE Student SET marks = marks + 5 WHERE id = ?")) {
+                ps.setInt(1, 501);
+                ps.executeUpdate();
+            }
+
+            // Read the updated records back from the database
+            list.clear();
+            try (Statement st = con.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT id, name, marks FROM Student WHERE course = 'FILE' ORDER BY id")) {
+                while (rs.next()) list.add(new FileStudent(rs.getInt("id"), rs.getString("name"), rs.getDouble("marks")));
+            }
+            System.out.println("Records stored and updated in database.");
+        } catch (SQLException e) { e.printStackTrace(); }
+
+        // Write updated records (from the database) to new file
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(outputFile))) {
             for (FileStudent s : list) {
                 bw.write(s.toCSV());

@@ -19,14 +19,12 @@ class StudentEntity {
 }
 
 public class Lab_40_42_ResultSetObjectMapping {
-    static final String URL = "jdbc:mysql://localhost:3306/college_db";
-    static final String USER = "root";
-    static final String PASS = "root";
 
     public static void main(String[] args) {
+        DBUtil.initSchema(); // creates tables / sample data if missing
         ArrayList<StudentEntity> list = new ArrayList<>();
 
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+        try (Connection con = DBUtil.getConnection();
              Statement stmt = con.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT id, name, marks FROM Student")) {
 
